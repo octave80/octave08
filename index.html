@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Supervision Proxmox VE</title>
-  <script src="https://duckdns.org" async></script>
   <style>
     body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; background: #111217; color: #fff; }
     #gate { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; }
@@ -15,21 +14,37 @@
 
   <div id="gate">
     <h2>Vérification de sécurité</h2>
-    <cap-widget id="cap" data-cap-api-endpoint="https://duckdns.org"></cap-widget>
+    <div id="cap-container"></div>
   </div>
 
   <iframe id="grafana-frame" allow="fullscreen"></iframe>
 
   <script>
-    const widget = document.querySelector("#cap");
-    const gate = document.querySelector("#gate");
-    const frame = document.querySelector("#grafana-frame");
+    const capHost = "capoctave" + ".duckdns.org";
+    const grafanaHost = "grafanaoctave" + ".duckdns.org";
+    const siteKey = "d087b4fd85";
+
+    // 1. Charge le script du widget Cap
+    const script = document.createElement("script");
+    script.src = "https://" + capHost + "/assets/widget.js";
+    script.async = true;
+    document.head.appendChild(script);
+
+    // 2. Crée et configure le widget Cap
+    const widget = document.createElement("cap-widget");
+    widget.id = "cap";
+    widget.setAttribute("data-cap-api-endpoint", "https://" + capHost + "/" + siteKey + "/");
+    document.getElementById("cap-container").appendChild(widget);
+
+    // 3. Affiche Grafana une fois le captcha résolu
+    const gate = document.getElementById("gate");
+    const frame = document.getElementById("grafana-frame");
 
     widget.addEventListener("solve", function (e) {
       if (e.detail && e.detail.token) {
         gate.style.display = "none";
         frame.style.display = "block";
-        frame.src = "https://duckdns.org";
+        frame.src = "https://" + grafanaHost + "/d/sys-ops-id/proxmox-ve-dashboard?from=now-1h&to=now&timezone=browser&var-dsProxmox=ag0bnw9j2kdmoe&var-Bucket=pve&var-server=$__all&refresh=10s&kiosk";
       }
     });
   </script>
