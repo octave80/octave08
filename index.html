@@ -3,13 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grafana</title>
+  <title>Supervision Proxmox VE</title>
+  <script src="https://duckdns.org" async></script>
   <style>
-    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-    iframe { width: 100%; height: 100%; border: none; }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; background: #111217; color: #fff; }
+    #gate { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; }
+    iframe { width: 100%; height: 100%; border: none; display: none; }
   </style>
 </head>
 <body>
-  <iframe src="https://grafanaoctave.duckdns.org/d/sys-ops-id/proxmox-ve-dashboard?from=now-1h&to=now&timezone=browser&var-dsProxmox=ag0bnw9j2kdmoe&var-Bucket=pve&var-server=$__all&refresh=10s" allow="fullscreen"></iframe>
+
+  <!-- Écran de vérification Cap Standalone -->
+  <div id="gate">
+    <h2>Vérification de sécurité</h2>
+    <cap-widget id="cap" data-cap-api-endpoint="https://duckdns.org"></cap-widget>
+  </div>
+
+  <!-- Conteneur Grafana chargé uniquement après résolution -->
+  <iframe id="grafana-frame" allow="fullscreen"></iframe>
+
+  <script>
+    const widget = document.querySelector("#cap");
+    const gate = document.querySelector("#gate");
+    const frame = document.querySelector("#grafana-frame");
+
+    widget.addEventListener("solve", function (e) {
+      if (e.detail && e.detail.token) {
+        gate.style.display = "none";
+        frame.style.display = "block";
+        frame.src = "https://duckdns.org";
+      }
+    });
+  </script>
+
 </body>
 </html>
