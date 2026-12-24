@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Supervision Proxmox VE</title>
-  <script src="https://jsdelivr.net" async></script>
   <style>
     body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; background: #111217; color: #fff; }
     #gate { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 16px; }
@@ -25,13 +24,19 @@
     const grafanaHost = "grafanaoctave" + ".duckdns.org";
     const siteKey = "d087b4fd85";
 
-    // Crée le widget Cap relié à ton serveur
+    // 1. Charge le script complet depuis jsDelivr
+    const script = document.createElement("script");
+    script.src = "https://" + "cdn.jsdelivr.net" + "/npm/@cap.js/widget";
+    script.async = true;
+    document.head.appendChild(script);
+
+    // 2. Crée le widget Cap relié à ton serveur
     const widget = document.createElement("cap-widget");
     widget.id = "cap";
     widget.setAttribute("data-cap-api-endpoint", "https://" + capHost + "/" + siteKey + "/");
     document.getElementById("cap-container").appendChild(widget);
 
-    // Affiche Grafana une fois résolu
+    // 3. Affiche Grafana une fois résolu
     const gate = document.getElementById("gate");
     const frame = document.getElementById("grafana-frame");
 
